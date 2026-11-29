@@ -149,29 +149,39 @@ export default function ExperienceSection({ experiences = [], leadership = [] })
                   {/* Content Card - 100% from CMS */}
                   <div className="w-full sm:w-1/2 pl-12 sm:pl-0 sm:px-8">
                     <div className="bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 hover:border-primary/40 hover:shadow-md transition-all duration-300 relative group">
-                      {/* Period Badge */}
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed/50 text-on-surface font-mono text-xs font-bold uppercase tracking-wider">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          {dateText}
-                        </span>
+                      {/* Period Badge & Icon Header */}
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary border border-primary/20 shrink-0 group-hover:scale-105 group-hover:border-primary/40 transition-all mt-0.5">
+                            <span className="material-symbols-outlined text-xl">
+                              {item.icon || (activeTab === 'experience' ? 'work' : 'admin_panel_settings')}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-secondary-fixed/50 text-on-surface font-mono text-[11px] font-bold uppercase tracking-wider">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                              {dateText}
+                            </span>
+                            <p className="font-body text-xs sm:text-sm text-secondary font-semibold mt-0.5 truncate">
+                              {subTitle}
+                            </p>
+                          </div>
+                        </div>
                         {item.blogUrl && (
                           <Link
                             href={item.blogUrl}
-                            className="text-xs font-mono text-primary hover:text-secondary font-semibold"
+                            className="text-xs font-mono text-primary hover:text-secondary font-semibold flex items-center gap-1 shrink-0"
                           >
-                            Article →
+                            <span>Article</span>
+                            <span className="material-symbols-outlined text-xs">arrow_forward</span>
                           </Link>
                         )}
                       </div>
 
-                      {/* Title & Organization */}
+                      {/* Title */}
                       <h3 className="font-headline font-bold text-lg sm:text-xl text-on-surface group-hover:text-primary transition-colors">
                         {title}
                       </h3>
-                      <p className="font-body text-xs sm:text-sm text-secondary font-semibold mt-0.5">
-                        {subTitle}
-                      </p>
 
                       {/* Description */}
                       <p className="font-body text-xs sm:text-sm text-on-surface-variant mt-3 leading-relaxed">

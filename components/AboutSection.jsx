@@ -156,12 +156,14 @@ export default function AboutSection({ education = [], certifications = [], skil
                     {certifications.map((cert, idx) => (
                       <div
                         key={cert.id || cert._id || idx}
-                        className="p-2.5 rounded-lg bg-surface-container-low/60 border border-[#111111]/6 flex items-start gap-2"
+                        className="p-2.5 rounded-xl bg-surface-container-low/60 border border-[#111111]/8 hover:border-primary/30 transition-all flex items-center gap-2.5"
                       >
-                        <span className="material-symbols-outlined text-primary text-base mt-0.5">
-                          {cert.icon || 'check_circle'}
-                        </span>
-                        <div className="min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary border border-primary/10 shrink-0">
+                          <span className="material-symbols-outlined text-base">
+                            {cert.icon || 'verified'}
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
                           <p className="font-headline font-semibold text-xs text-on-surface truncate">
                             {cert.title}
                           </p>

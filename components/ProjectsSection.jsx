@@ -36,13 +36,15 @@ export default function ProjectsSection({ projects = [] }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link
-              href="/projects"
+            <a
+              href="https://github.com/Dashintha-Prabashwara"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 font-headline text-xs sm:text-sm font-bold text-on-surface hover:text-primary transition-colors border-b-2 border-primary/40 hover:border-primary pb-0.5"
             >
-              All Projects & Architecture Details
+              All Repositories & Architecture Details
               <span className="material-symbols-outlined text-sm">arrow_outward</span>
-            </Link>
+            </a>
           </div>
         </div>
 

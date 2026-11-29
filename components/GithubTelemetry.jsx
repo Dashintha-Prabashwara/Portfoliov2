@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -44,6 +44,28 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
   const [config, setConfig] = useState(initialConfig);
   const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(null);
+  const graphScrollRef = useRef(null);
+
+  // Auto-scroll contribution graph to the very end (latest weeks) on mobile initial view
+  useEffect(() => {
+    const scrollToRecent = () => {
+      if (graphScrollRef.current && typeof window !== 'undefined' && window.innerWidth < 768) {
+        const el = graphScrollRef.current;
+        el.scrollLeft = el.scrollWidth;
+      }
+    };
+
+    scrollToRecent();
+    const t1 = setTimeout(scrollToRecent, 150);
+    const t2 = setTimeout(scrollToRecent, 500);
+
+    window.addEventListener('resize', scrollToRecent);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener('resize', scrollToRecent);
+    };
+  }, [telemetry, loading, isVisible]);
 
   useEffect(() => {
     async function loadData() {
@@ -129,9 +151,9 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
             <span className="text-[11px] font-mono uppercase tracking-widest text-on-surface-variant font-bold">
               Repositories
             </span>
-            <span className="material-symbols-outlined text-primary text-xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-              folder_open
-            </span>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+              <span className="material-symbols-outlined text-lg">folder_open</span>
+            </div>
           </div>
           <div className="font-headline text-2xl sm:text-3xl font-bold text-on-surface">
             <AnimatedNumber value={profile?.publicRepos ?? 0} isVisible={isVisible} />
@@ -149,9 +171,9 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
             <span className="text-[11px] font-mono uppercase tracking-widest text-on-surface-variant font-bold">
               Total Stars
             </span>
-            <span className="material-symbols-outlined text-secondary text-xl group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
-              star
-            </span>
+            <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
+              <span className="material-symbols-outlined text-lg">star</span>
+            </div>
           </div>
           <div className="font-headline text-2xl sm:text-3xl font-bold text-on-surface">
             <AnimatedNumber value={profile?.totalStars ?? 0} isVisible={isVisible} />
@@ -169,9 +191,9 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
             <span className="text-[11px] font-mono uppercase tracking-widest text-on-surface-variant font-bold">
               Forks
             </span>
-            <span className="material-symbols-outlined text-tertiary text-xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-              call_split
-            </span>
+            <div className="w-8 h-8 rounded-lg bg-tertiary/10 flex items-center justify-center text-tertiary group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+              <span className="material-symbols-outlined text-lg">call_split</span>
+            </div>
           </div>
           <div className="font-headline text-2xl sm:text-3xl font-bold text-on-surface">
             <AnimatedNumber value={profile?.totalForks ?? 0} isVisible={isVisible} />
@@ -189,9 +211,9 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
             <span className="text-[11px] font-mono uppercase tracking-widest text-on-surface-variant font-bold">
               Contributions
             </span>
-            <span className="material-symbols-outlined text-primary text-xl group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300">
-              deployed_code
-            </span>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300">
+              <span className="material-symbols-outlined text-lg">deployed_code</span>
+            </div>
           </div>
           <div className="font-headline text-2xl sm:text-3xl font-bold text-on-surface">
             <AnimatedNumber value={contributions?.totalContributions ?? 0} isVisible={isVisible} />
@@ -221,8 +243,8 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
             </span>
           </div>
 
-          {/* Matrix Container with Horizontal Scroll */}
-          <div className="overflow-x-auto pb-2 scrollbar-thin">
+          {/* Matrix Container with Horizontal Scroll - Auto-scrolled to latest weeks on mobile */}
+          <div ref={graphScrollRef} className="overflow-x-auto pb-2 scrollbar-thin">
             <div className="inline-block min-w-[720px] w-full">
               {/* Month labels */}
               <div className="flex pl-8 text-[10px] text-on-surface-variant font-mono mb-1.5 h-3">
@@ -422,11 +444,21 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
                         rel="noopener noreferrer"
                         className="group flex items-center gap-3 p-3 rounded-xl bg-surface-container/40 hover:bg-surface-container border border-[#111111]/8 hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-xs transition-all duration-300"
                       >
-                        <img
-                          src={org.avatarUrl}
-                          alt={org.name}
-                          className="w-9 h-9 rounded-lg object-cover border border-[#111111]/10 shrink-0 group-hover:scale-105 transition-transform"
-                        />
+                        {org.avatarUrl ? (
+                          <img
+                            src={org.avatarUrl}
+                            alt={org.name}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const fallback = e.currentTarget.parentElement?.querySelector('.org-fallback-icon');
+                              if (fallback) fallback.classList.remove('hidden');
+                            }}
+                            className="w-9 h-9 rounded-lg object-cover border border-[#111111]/10 shrink-0 group-hover:scale-105 transition-transform"
+                          />
+                        ) : null}
+                        <div className={`w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary border border-[#111111]/10 shrink-0 ${org.avatarUrl ? 'hidden org-fallback-icon' : ''}`}>
+                          <span className="material-symbols-outlined text-base">domain</span>
+                        </div>
                         <div className="overflow-hidden flex-1">
                           <div className="font-headline text-xs font-bold text-on-surface truncate group-hover:text-primary transition-colors">
                             {org.name}
@@ -467,11 +499,21 @@ export default function GithubTelemetry({ initialData = null, initialConfig = nu
                         key={idx}
                         className="group flex items-center gap-3 p-3 rounded-xl bg-surface-container/40 border border-[#111111]/8 hover:border-tertiary/40 hover:-translate-y-0.5 hover:shadow-xs transition-all duration-300"
                       >
-                        <img
-                          src={ach.iconUrl}
-                          alt={ach.title}
-                          className="w-11 h-11 object-contain shrink-0 group-hover:scale-115 group-hover:rotate-6 transition-all duration-300 drop-shadow-xs"
-                        />
+                        {ach.iconUrl ? (
+                          <img
+                            src={ach.iconUrl}
+                            alt={ach.title}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const fallback = e.currentTarget.parentElement?.querySelector('.ach-fallback-icon');
+                              if (fallback) fallback.classList.remove('hidden');
+                            }}
+                            className="w-11 h-11 object-contain shrink-0 group-hover:scale-115 group-hover:rotate-6 transition-all duration-300 drop-shadow-xs"
+                          />
+                        ) : null}
+                        <div className={`w-11 h-11 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary border border-tertiary/20 shrink-0 ${ach.iconUrl ? 'hidden ach-fallback-icon' : ''}`}>
+                          <span className="material-symbols-outlined text-xl">military_tech</span>
+                        </div>
                         <div className="overflow-hidden">
                           <div className="font-headline text-xs font-bold text-on-surface flex items-center gap-1.5 flex-wrap">
                             <span>{ach.title}</span>
