@@ -15,6 +15,7 @@ import {
   getCertificationsDb,
   getSkillsDb,
   getBlogsDb,
+  getLeadershipDb,
 } from '@/lib/dbData';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,7 @@ export default async function Home() {
   let certifications = [];
   let skills = [];
   let blogs = [];
+  let leadership = [];
 
   try {
     const [
@@ -36,6 +38,7 @@ export default async function Home() {
       fetchedCertifications,
       fetchedSkills,
       fetchedBlogs,
+      fetchedLeadership,
     ] = await Promise.all([
       getExperiencesDb(),
       getProjectsDb(),
@@ -43,6 +46,7 @@ export default async function Home() {
       getCertificationsDb(),
       getSkillsDb(),
       getBlogsDb(),
+      getLeadershipDb(),
     ]);
 
     experiences = fetchedExperiences || [];
@@ -51,9 +55,10 @@ export default async function Home() {
     certifications = fetchedCertifications || [];
     skills = fetchedSkills || [];
     blogs = fetchedBlogs || [];
+    leadership = fetchedLeadership || [];
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
-      console.error('Error fetching home page data:', error);
+      console.error('Error fetching home page data from CMS / DB:', error);
     }
   }
 
@@ -61,11 +66,11 @@ export default async function Home() {
     <SmoothScroll>
       <Navigation />
       <main className="relative pt-20 sm:pt-24 overflow-hidden blueprint-grid">
-        <HeroSection />
-        <AboutSection education={education} certifications={certifications} />
+        <HeroSection skills={skills} experiences={experiences} />
+        <AboutSection education={education} certifications={certifications} skills={skills} />
         <SkillsSection skillsData={skills} />
         <ProjectsSection projects={projects} />
-        <ExperienceSection experiences={experiences} />
+        <ExperienceSection experiences={experiences} leadership={leadership} />
         <BlogSection blogs={blogs} />
         <ContactSection />
       </main>

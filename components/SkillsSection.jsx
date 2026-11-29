@@ -3,44 +3,9 @@
 import { useState } from 'react';
 import { useInView } from '@/lib/useInView';
 
-const FALLBACK_CATEGORIES = [
-  {
-    id: 'skill-2',
-    title: 'AWS & Cloud',
-    icon: 'cloud_done',
-    description: 'Configuring cloud architectures, automated workflows, and serverless compute primitives.',
-    skills: ['AWS Lambda', 'API Gateway', 'DynamoDB', 'GitHub Actions', 'Docker', 'CloudWatch'],
-    color: 'secondary',
-  },
-  {
-    id: 'skill-1',
-    title: 'Web & Frontend',
-    icon: 'terminal',
-    description: 'Building responsive, high-performance interfaces with modern frameworks and type safety.',
-    skills: ['React', 'Next.js', 'Angular', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'HTML5/CSS3'],
-    color: 'primary',
-  },
-  {
-    id: 'skill-3',
-    title: 'Backend & Databases',
-    icon: 'database',
-    description: 'Designing robust API services, relational models, and document databases with high concurrency.',
-    skills: ['Node.js', 'Express', 'Python', 'Java', 'MongoDB', 'MySQL', 'RESTful APIs'],
-    color: 'primary',
-  },
-  {
-    id: 'skill-4',
-    title: 'Development & IoT Systems',
-    icon: 'storage',
-    description: 'Hardware telemetry, real-time edge computing, firmware integration, and developer tooling.',
-    skills: ['ESP32 IoT', 'C/C++', 'Git & GitHub', 'Linux', 'MQTT Protocol', 'Postman'],
-    color: 'secondary',
-  },
-];
-
 export default function SkillsSection({ skillsData = [] }) {
   const { ref: sectionRef, visible } = useInView(0.1);
-  const categories = skillsData.length > 0 ? skillsData : FALLBACK_CATEGORIES;
+  const categories = skillsData;
   const [activeTab, setActiveTab] = useState('all');
 
   const tabList = [
@@ -52,6 +17,10 @@ export default function SkillsSection({ skillsData = [] }) {
     activeTab === 'all'
       ? categories
       : categories.filter((c) => c.title === activeTab);
+
+  if (!categories || categories.length === 0) {
+    return null;
+  }
 
   return (
     <section id="skills" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden bg-surface-container-low/40">
@@ -71,31 +40,33 @@ export default function SkillsSection({ skillsData = [] }) {
           </p>
 
           {/* Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
-            {tabList.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-lg font-headline text-xs sm:text-sm tracking-tight transition-all duration-200 cursor-pointer ${
-                    active
-                      ? 'bg-[#111111] text-[#F3EEE3] shadow-sm font-bold'
-                      : 'bg-surface-bright/80 text-on-surface-variant hover:text-on-surface hover:bg-surface-bright border border-[#111111]/8'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {categories.length > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
+              {tabList.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-4 py-2 rounded-lg font-headline text-xs sm:text-sm tracking-tight transition-all duration-200 cursor-pointer ${
+                      active
+                        ? 'bg-[#111111] text-[#F3EEE3] shadow-sm font-bold'
+                        : 'bg-surface-bright/80 text-on-surface-variant hover:text-on-surface hover:bg-surface-bright border border-[#111111]/8'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Categories Grid with Staggered CSS Animation */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 min-h-[360px]">
           {filteredCategories.map((cat, idx) => (
             <div
-              key={cat.id || cat.title || idx}
+              key={cat.id || cat._id || cat.title || idx}
               style={{ transitionDelay: `${idx * 75}ms` }}
               className={`reveal-init ${visible ? 'is-visible' : ''} group relative bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-8 hover:border-primary/40 hover:shadow-md transition-all duration-300 flex flex-col justify-between`}
             >
@@ -124,7 +95,7 @@ export default function SkillsSection({ skillsData = [] }) {
                 )}
               </div>
 
-              {/* Skills Pill Tags */}
+              {/* Skills Pill Tags - Rendered 100% dynamically from CMS */}
               <div className="flex flex-wrap gap-2 pt-4 border-t border-[#111111]/8">
                 {cat.skills?.map((skill) => (
                   <div

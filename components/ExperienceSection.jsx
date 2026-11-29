@@ -1,17 +1,20 @@
 'use client';
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useInView } from '@/lib/useInView';
 
-export default function ExperienceSection({ experiences = [] }) {
+export default function ExperienceSection({ experiences = [], leadership = [] }) {
   const { ref: sectionRef, visible } = useInView(0.1);
   const timelineRef = useRef(null);
   const progressRef = useRef(null);
+  const [activeTab, setActiveTab] = useState('experience'); // 'experience' | 'leadership'
+
+  const currentItems = activeTab === 'experience' ? experiences : leadership;
 
   const syncTimelineScroll = useCallback(() => {
     const timelineEl = timelineRef.current;
-    if (!timelineEl || experiences.length === 0) return;
+    if (!timelineEl || currentItems.length === 0) return;
 
     const lineStartY = 16;
     const maxFill = Math.max(0, timelineEl.offsetHeight - lineStartY);
@@ -42,7 +45,7 @@ export default function ExperienceSection({ experiences = [] }) {
         el.classList.remove('timeline-active');
       }
     });
-  }, [experiences.length]);
+  }, [currentItems.length]);
 
   useEffect(() => {
     let rafId = null;
@@ -70,7 +73,7 @@ export default function ExperienceSection({ experiences = [] }) {
       <div ref={sectionRef} className="max-w-5xl mx-auto relative z-10">
         {/* Section Header */}
         <div
-          className={`reveal-init ${visible ? 'is-visible' : ''} text-center max-w-2xl mx-auto mb-16 sm:mb-20`}
+          className={`reveal-init ${visible ? 'is-visible' : ''} text-center max-w-2xl mx-auto mb-12 sm:mb-16`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
             <span>[ 04 · PROFESSIONAL TIMELINE ]</span>
@@ -81,12 +84,40 @@ export default function ExperienceSection({ experiences = [] }) {
           <p className="mt-3 font-body text-sm sm:text-base text-on-surface-variant">
             Hands-on software development, IoT research laboratories, and technical community leadership.
           </p>
+
+          {/* Tab Selector between Experience & Leadership from CMS */}
+          {leadership.length > 0 && (
+            <div className="flex items-center justify-center gap-3 mt-8">
+              <button
+                type="button"
+                onClick={() => setActiveTab('experience')}
+                className={`px-4 py-2 rounded-lg text-xs font-headline font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  activeTab === 'experience'
+                    ? 'bg-[#111111] text-[#F3EEE3] shadow-sm'
+                    : 'bg-surface-bright border border-[#111111]/10 text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                Work & Research ({experiences.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('leadership')}
+                className={`px-4 py-2 rounded-lg text-xs font-headline font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  activeTab === 'leadership'
+                    ? 'bg-[#111111] text-[#F3EEE3] shadow-sm'
+                    : 'bg-surface-bright border border-[#111111]/10 text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                Leadership & Initiatives ({leadership.length})
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Timeline Container with Dynamic Scroll-Synced Progress Beam */}
         <div
           ref={timelineRef}
-          className="relative before:absolute before:left-4 sm:before:left-1/2 before:-translate-x-1/2 before:top-4 before:bottom-4 before:w-[2px] before:bg-[#111111]/10"
+          className="relative before:absolute before:left-4 sm:before:left-1/2 before:-translate-x-1/2 before:top-4 before:bottom-4 before:w-[2px] before:bg-[#111111]/10 min-h-[300px]"
         >
           {/* Scroll-driven glowing progress line */}
           <div
@@ -96,29 +127,33 @@ export default function ExperienceSection({ experiences = [] }) {
           />
 
           <div className="space-y-8 sm:space-y-12">
-            {experiences.map((item, idx) => {
+            {currentItems.map((item, idx) => {
               const isEven = idx % 2 === 0;
+              const title = item.role || item.title;
+              const subTitle = item.company || item.category || 'Organization';
+              const dateText = item.period || (item.startDate ? `${item.startDate} - ${item.endDate || 'Present'}` : item.endDate || '');
+
               return (
                 <div
-                  key={item.id || idx}
+                  key={item.id || item._id || idx}
                   className={`timeline-item relative flex flex-col sm:flex-row items-start transition-all duration-500 opacity-60 translate-y-4 [&.timeline-active]:opacity-100 [&.timeline-active]:translate-y-0 ${
                     isEven ? 'sm:flex-row-reverse' : ''
                   }`}
                 >
                   {/* Timeline Center Beacon Dot */}
-                  <div className="timeline-dot absolute left-4 sm:left-1/2 -translate-x-1/2 top-4 w-5 h-5 rounded-full bg-surface-bright border-4 border-[#111111]/20 transition-all duration-300 z-20 group-[.timeline-active]:border-primary group-[.timeline-active]:shadow-[0_0_14px_rgba(217,84,30,0.8)] [.timeline-item.timeline-active_&]:border-primary [.timeline-item.timeline-active_&]:shadow-[0_0_14px_rgba(217,84,30,0.8)]" />
+                  <div className="timeline-dot absolute left-4 sm:left-1/2 -translate-x-1/2 top-4 w-5 h-5 rounded-full bg-surface-bright border-4 border-[#111111]/20 transition-all duration-300 z-20 [.timeline-item.timeline-active_&]:border-primary [.timeline-item.timeline-active_&]:shadow-[0_0_14px_rgba(217,84,30,0.8)]" />
 
                   {/* Spacer for 2-column alternating desktop */}
                   <div className="hidden sm:block sm:w-1/2" />
 
-                  {/* Content Card */}
+                  {/* Content Card - 100% from CMS */}
                   <div className="w-full sm:w-1/2 pl-12 sm:pl-0 sm:px-8">
                     <div className="bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 hover:border-primary/40 hover:shadow-md transition-all duration-300 relative group">
                       {/* Period Badge */}
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed/50 text-on-surface font-mono text-xs font-bold uppercase tracking-wider">
                           <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          {item.period || `${item.startDate} - ${item.endDate}`}
+                          {dateText}
                         </span>
                         {item.blogUrl && (
                           <Link
@@ -130,12 +165,12 @@ export default function ExperienceSection({ experiences = [] }) {
                         )}
                       </div>
 
-                      {/* Role & Company */}
+                      {/* Title & Organization */}
                       <h3 className="font-headline font-bold text-lg sm:text-xl text-on-surface group-hover:text-primary transition-colors">
-                        {item.role}
+                        {title}
                       </h3>
                       <p className="font-body text-xs sm:text-sm text-secondary font-semibold mt-0.5">
-                        {item.company}
+                        {subTitle}
                       </p>
 
                       {/* Description */}

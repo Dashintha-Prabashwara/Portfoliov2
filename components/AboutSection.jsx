@@ -3,18 +3,7 @@
 import { useState } from 'react';
 import { useInView } from '@/lib/useInView';
 
-const CORE_COMPETENCIES = [
-  'Cloud Architecture',
-  'CI/CD Automation',
-  'Infrastructure as Code',
-  'Container Orchestration',
-  'System Reliability',
-  'Distributed Databases',
-  'Technical Leadership',
-  'Critical Problem-Solving',
-];
-
-export default function AboutSection({ education = [], certifications = [] }) {
+export default function AboutSection({ education = [], certifications = [], skills = [] }) {
   const { ref: headerRef, visible: headerVisible } = useInView(0.15);
   const { ref: contentRef, visible: contentVisible } = useInView(0.1);
 
@@ -34,6 +23,24 @@ export default function AboutSection({ education = [], certifications = [] }) {
   const handleMouseLeave = () => {
     setCardTransform('perspective(1000px) rotateX(0deg) rotateY(0deg)');
   };
+
+  // Derive core competencies directly from CMS skills data
+  const derivedCompetencies =
+    skills.length > 0
+      ? Array.from(new Set(skills.flatMap((s) => s.skills || []))).slice(0, 8)
+      : [
+          'Cloud Architecture',
+          'CI/CD Automation',
+          'Infrastructure as Code',
+          'Container Orchestration',
+          'System Reliability',
+          'Distributed Databases',
+          'Technical Leadership',
+          'Critical Problem-Solving',
+        ];
+
+  const primaryInstitution =
+    education[0]?.institution || 'University of Moratuwa';
 
   return (
     <section id="about" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
@@ -88,16 +95,16 @@ export default function AboutSection({ education = [], certifications = [] }) {
                     Academic Pathway
                   </h3>
                 </div>
-                <div className="bg-secondary-fixed/50 border border-primary/20 text-on-surface px-3 py-1 rounded-full text-xs font-headline font-medium">
-                  Univ. of Moratuwa
+                <div className="bg-secondary-fixed/50 border border-primary/20 text-on-surface px-3 py-1 rounded-full text-xs font-headline font-medium truncate max-w-[200px]">
+                  {primaryInstitution}
                 </div>
               </div>
 
-              {/* Timeline Items */}
+              {/* Timeline Items - Rendered dynamically from CMS */}
               <div className="space-y-6 relative z-10 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#111111]/10">
                 {education.length > 0 ? (
                   education.map((item, idx) => (
-                    <div key={item.id || idx} className="relative pl-7">
+                    <div key={item.id || item._id || idx} className="relative pl-7">
                       <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-surface-bright border-2 border-primary flex items-center justify-center">
                         <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                       </div>
@@ -117,70 +124,56 @@ export default function AboutSection({ education = [], certifications = [] }) {
                           {item.description}
                         </p>
                       )}
+                      {item.tags?.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {item.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-2 py-0.5 rounded bg-surface-container text-[10px] font-headline font-semibold text-on-surface-variant"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
-                  <div className="relative pl-7">
-                    <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-surface-bright border-2 border-primary" />
-                    <h4 className="font-headline font-bold text-sm sm:text-base text-on-surface">
-                      Undergraduate in IT & Management
-                    </h4>
-                    <p className="font-body text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
-                      Faculty of Information Technology — University of Moratuwa
-                    </p>
-                    <p className="font-body text-xs text-on-surface-variant/80 mt-1">
-                      Specializing in cloud systems and high-concurrency enterprise applications. (2024 - Present)
-                    </p>
-                  </div>
+                  <p className="text-xs text-on-surface-variant">No education records found in CMS.</p>
                 )}
+              </div>
 
-                {/* Second milestone / A-Levels */}
-                <div className="relative pl-7">
-                  <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-surface-bright border-2 border-secondary" />
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    <h4 className="font-headline font-bold text-sm sm:text-base text-on-surface">
-                      Physical Science & Mathematics
+              {/* Certifications preview - Rendered dynamically from CMS */}
+              {certifications.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-[#111111]/8 relative z-10">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="material-symbols-outlined text-secondary text-lg">verified</span>
+                    <h4 className="font-headline font-bold text-xs uppercase tracking-wider text-on-surface">
+                      Verified Industry Certifications
                     </h4>
-                    <span className="text-[11px] font-mono text-secondary font-semibold">2023</span>
                   </div>
-                  <p className="font-body text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
-                    Advanced Level Foundation
-                  </p>
-                  <p className="font-body text-xs text-on-surface-variant/80 mt-1">
-                    Rigorous background in mathematics, logical algorithms, and computing fundamentals.
-                  </p>
-                </div>
-              </div>
-
-              {/* Certifications preview */}
-              <div className="mt-8 pt-6 border-t border-[#111111]/8 relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="material-symbols-outlined text-secondary text-lg">verified</span>
-                  <h4 className="font-headline font-bold text-xs uppercase tracking-wider text-on-surface">
-                    Verified Industry Certifications
-                  </h4>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {certifications.slice(0, 4).map((cert, idx) => (
-                    <div
-                      key={cert.id || idx}
-                      className="p-2.5 rounded-lg bg-surface-container-low/60 border border-[#111111]/6 flex items-start gap-2"
-                    >
-                      <span className="material-symbols-outlined text-primary text-base mt-0.5">
-                        check_circle
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-headline font-semibold text-xs text-on-surface truncate">
-                          {cert.title}
-                        </p>
-                        <p className="font-body text-[11px] text-on-surface-variant/70 truncate">
-                          {cert.organization}
-                        </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {certifications.map((cert, idx) => (
+                      <div
+                        key={cert.id || cert._id || idx}
+                        className="p-2.5 rounded-lg bg-surface-container-low/60 border border-[#111111]/6 flex items-start gap-2"
+                      >
+                        <span className="material-symbols-outlined text-primary text-base mt-0.5">
+                          {cert.icon || 'check_circle'}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-headline font-semibold text-xs text-on-surface truncate">
+                            {cert.title}
+                          </p>
+                          <p className="font-body text-[11px] text-on-surface-variant/70 truncate">
+                            {cert.organization}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -201,17 +194,17 @@ export default function AboutSection({ education = [], certifications = [] }) {
                   My engineering focus revolves around modern DevOps culture and cloud architectures: configuring resilient microservices, automating build-and-deploy pipelines with GitHub Actions, and designing serverless primitives with high availability.
                 </p>
                 <p>
-                  Whether provisioning cloud environments, architecting real-time IoT telemetry pipelines, or building modern React & Next.js applications, I value clean code, observability, and deterministic deployments.
+                  Whether provisioning cloud environments, architecting real-time IoT telemetry pipelines, or building modern web applications, I value clean code, observability, and deterministic deployments.
                 </p>
               </div>
 
-              {/* Core Competencies Pills */}
+              {/* Core Competencies Pills - Derived from CMS */}
               <div className="mt-8 pt-6 border-t border-[#111111]/8">
                 <h4 className="font-headline text-xs uppercase tracking-wider text-on-surface-variant font-bold mb-3">
-                  Core Engineering Competencies
+                  Core Engineering Competencies (from CMS Stack)
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {CORE_COMPETENCIES.map((skill) => (
+                  {derivedCompetencies.map((skill) => (
                     <span
                       key={skill}
                       className="px-3 py-1.5 rounded-md bg-surface-container-low border border-[#111111]/8 font-headline text-xs font-medium text-on-surface hover:border-primary/50 transition-colors"

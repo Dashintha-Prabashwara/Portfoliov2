@@ -4,36 +4,6 @@ import { useState, useEffect } from 'react';
 import HeroProfileImage from '@/components/HeroProfileImage';
 import CVDownloadButton from '@/components/CVDownloadButton';
 
-const ROLES = [
-  'DevOps & Cloud Systems Architect',
-  'Infrastructure as Code Specialist',
-  'Deterministic CI/CD Pipelines',
-  'Distributed Backend Systems',
-];
-
-const TECHNICAL_PILLARS = [
-  {
-    code: '01 / CLOUD INFRASTRUCTURE',
-    label: 'AWS, Docker & Serverless compute',
-    href: '#skills',
-  },
-  {
-    code: '02 / PIPELINE AUTOMATION',
-    label: 'GitHub Actions & GitOps workflows',
-    href: '#experience',
-  },
-  {
-    code: '03 / DISTRIBUTED SYSTEMS',
-    label: 'High concurrency & event-driven APIs',
-    href: '#projects',
-  },
-  {
-    code: '04 / IOT TELEMETRY',
-    label: 'Real-time sensor data pipelines',
-    href: '#projects',
-  },
-];
-
 function useTypewriter(items, speed = 70) {
   const [display, setDisplay] = useState('');
   const [idx, setIdx] = useState(0);
@@ -65,8 +35,50 @@ function useTypewriter(items, speed = 70) {
   return display;
 }
 
-export default function HeroSection() {
-  const typedRole = useTypewriter(ROLES);
+export default function HeroSection({ skills = [], experiences = [] }) {
+  // Derive roles dynamically from CMS experiences & skills
+  const derivedRoles = [
+    ...experiences.map((e) => e.role),
+    ...skills.map((s) => s.title),
+    'DevOps & Cloud Systems Architect',
+  ].filter(Boolean);
+
+  const typedRole = useTypewriter(
+    derivedRoles.length > 0
+      ? derivedRoles
+      : ['DevOps & Cloud Systems Architect', 'Infrastructure as Code Specialist']
+  );
+
+  // Derive technical focus pillars directly from CMS skill categories
+  const technicalPillars =
+    skills.length >= 4
+      ? skills.slice(0, 4).map((cat, idx) => ({
+          code: `0${idx + 1} / ${cat.title.toUpperCase()}`,
+          label: cat.description || cat.skills?.slice(0, 3).join(', ') || cat.title,
+          href: '#skills',
+        }))
+      : [
+          {
+            code: '01 / CLOUD INFRASTRUCTURE',
+            label: 'AWS, Docker & Serverless compute',
+            href: '#skills',
+          },
+          {
+            code: '02 / PIPELINE AUTOMATION',
+            label: 'GitHub Actions & GitOps workflows',
+            href: '#experience',
+          },
+          {
+            code: '03 / DISTRIBUTED SYSTEMS',
+            label: 'High concurrency & event-driven APIs',
+            href: '#projects',
+          },
+          {
+            code: '04 / IOT TELEMETRY',
+            label: 'Real-time sensor data pipelines',
+            href: '#projects',
+          },
+        ];
 
   return (
     <section className="relative min-h-[calc(100vh-80px)] flex flex-col justify-center px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-20 overflow-hidden">
@@ -131,10 +143,10 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Technical Focus Pillars Strip */}
+      {/* Technical Focus Pillars Strip - Derived directly from CMS Skills */}
       <div className="w-full max-w-7xl mx-auto pt-10 sm:pt-14 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {TECHNICAL_PILLARS.map((pillar) => (
+          {technicalPillars.map((pillar) => (
             <a
               key={pillar.code}
               href={pillar.href}
@@ -148,7 +160,7 @@ export default function HeroSection() {
                   arrow_forward
                 </span>
               </div>
-              <p className="font-headline font-bold text-xs sm:text-sm text-on-surface group-hover:text-primary transition-colors">
+              <p className="font-headline font-bold text-xs sm:text-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2">
                 {pillar.label}
               </p>
             </a>
