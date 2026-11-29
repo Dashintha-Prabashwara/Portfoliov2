@@ -16,6 +16,8 @@ export default function SmoothScroll({ children }) {
       touchMultiplier: 1.5,
     });
 
+    window.__lenis = lenis;
+
     let rafId;
     function raf(time) {
       lenis.raf(time);
@@ -25,6 +27,7 @@ export default function SmoothScroll({ children }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.__lenis = null;
       lenis.destroy();
     };
   }, []);

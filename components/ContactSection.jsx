@@ -81,7 +81,7 @@ export default function ContactSection() {
           className={`reveal-init ${visible ? 'is-visible' : ''} text-center max-w-3xl mx-auto mb-16 sm:mb-20`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
-            <span>[ 06 · INQUIRIES & COLLABORATION ]</span>
+            <span>[ 07 · INQUIRIES & COLLABORATION ]</span>
           </div>
           <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
             Let&apos;s Build <span className="text-secondary italic">Something Resilient.</span>

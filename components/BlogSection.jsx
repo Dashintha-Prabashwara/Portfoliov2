@@ -8,7 +8,7 @@ export default function BlogSection({ blogs = [] }) {
   const displayBlogs = blogs.slice(0, 3);
 
   return (
-    <section id="blogs-articles" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
+    <section id="blog" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
       <div ref={sectionRef} className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
         <div
@@ -16,7 +16,7 @@ export default function BlogSection({ blogs = [] }) {
         >
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
-              <span>[ 05 · TECHNICAL WRITING ]</span>
+              <span>[ 06 · TECHNICAL WRITING ]</span>
             </div>
             <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-on-surface">
               Articles & <span className="text-secondary italic">Engineering Notes</span>

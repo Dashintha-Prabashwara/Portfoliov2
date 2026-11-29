@@ -10,8 +10,8 @@ const NAV_LINKS = [
   { href: '/#skills', label: 'Skills', id: 'skills' },
   { href: '/#projects', label: 'Projects', id: 'projects' },
   { href: '/#experience', label: 'Experience', id: 'experience' },
-  { href: '/blog', label: 'Blog', id: 'blog' },
-  { href: '/github', label: 'GitHub', id: 'github' },
+  { href: '/#github', label: 'GitHub', id: 'github' },
+  { href: '/#blog', label: 'Blog', id: 'blog' },
   { href: '/#contact', label: 'Contact', id: 'contact' },
 ];
 
@@ -35,7 +35,11 @@ export default function Navigation() {
       const targetId = href.replace('/#', '#');
       const targetEl = document.querySelector(targetId);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth' });
+        if (typeof window !== 'undefined' && window.__lenis) {
+          window.__lenis.scrollTo(targetEl, { offset: -80, duration: 1.2 });
+        } else {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
       }
       closeMobileMenu();
     } else {

@@ -5,6 +5,7 @@ import AboutSection from '@/components/AboutSection';
 import SkillsSection from '@/components/SkillsSection';
 import ProjectsSection from '@/components/ProjectsSection';
 import ExperienceSection from '@/components/ExperienceSection';
+import GithubSection from '@/components/GithubSection';
 import BlogSection from '@/components/BlogSection';
 import ContactSection from '@/components/ContactSection';
 import SmoothScroll from '@/components/SmoothScroll';
@@ -71,6 +72,7 @@ export default async function Home() {
         <SkillsSection skillsData={skills} />
         <ProjectsSection projects={projects} />
         <ExperienceSection experiences={experiences} leadership={leadership} />
+        <GithubSection />
         <BlogSection blogs={blogs} />
         <ContactSection />
       </main>
