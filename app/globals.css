@@ -3,12 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-surface text-on-surface font-body selection:bg-primary/20 selection:text-ink;
   }
 }
 
 @layer components {
+  .blueprint-grid {
+    background-image: linear-gradient(rgba(17, 17, 17, 0.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
   .glass-panel {
     background: rgba(243, 238, 227, 0.85);
     border: 1px solid rgba(17, 17, 17, 0.08);
