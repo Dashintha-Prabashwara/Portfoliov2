@@ -3,7 +3,7 @@ import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimiter";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY || 're_placeholder_for_build');
+const resend = new Resend(process.env.RESEND_API_KEY);
 const senderEmail = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
 
 const contactSchema = z.object({
