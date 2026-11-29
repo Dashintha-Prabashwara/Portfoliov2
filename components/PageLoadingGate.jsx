@@ -18,17 +18,7 @@ export default function PageLoadingGate({ children }) {
   useEffect(() => {
     let cancelled = false;
     const revealPage = async () => {
-      const dataReady = pathname === '/experience'
-        ? new Promise((resolve) => window.addEventListener('experience-ready', resolve, { once: true }))
-        : Promise.resolve();
-
-      await (pathname === '/experience'
-        ? Promise.race([
-            dataReady,
-            new Promise((resolve) => window.setTimeout(resolve, 5000)),
-          ])
-        : new Promise((resolve) => window.setTimeout(resolve, 700)));
-
+      await new Promise((resolve) => window.setTimeout(resolve, 500));
       await new Promise((resolve) => requestAnimationFrame(resolve));
 
       if (!cancelled) {

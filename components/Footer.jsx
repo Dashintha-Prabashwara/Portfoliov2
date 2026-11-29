@@ -86,7 +86,7 @@ export default function Footer({ className = '' }) {
               Blog
             </Link>
             <Link
-              href="/github"
+              href="/#github"
               className="text-[#F3EEE3]/70 hover:text-[#D9541E] transition-colors"
             >
               Telemetry
