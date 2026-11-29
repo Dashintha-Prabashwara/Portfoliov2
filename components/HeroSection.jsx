@@ -1,33 +1,73 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import HeroProfileImage from '@/components/HeroProfileImage';
 import CVDownloadButton from '@/components/CVDownloadButton';
 
+const ROLES = [
+  'DevOps & Cloud Systems Architect',
+  'Infrastructure as Code Specialist',
+  'Deterministic CI/CD Pipelines',
+  'Distributed Backend Systems',
+];
+
 const TECHNICAL_PILLARS = [
   {
-    code: 'CLOUD INFRASTRUCTURE',
-    label: 'AWS, Docker & Serverless primitives',
+    code: '01 / CLOUD INFRASTRUCTURE',
+    label: 'AWS, Docker & Serverless compute',
     href: '#skills',
   },
   {
-    code: 'CI/CD AUTOMATION',
-    label: 'Deterministic pipelines & GitOps',
+    code: '02 / PIPELINE AUTOMATION',
+    label: 'GitHub Actions & GitOps workflows',
     href: '#experience',
   },
   {
-    code: 'DISTRIBUTED ARCHITECTURES',
+    code: '03 / DISTRIBUTED SYSTEMS',
     label: 'High concurrency & event-driven APIs',
     href: '#projects',
   },
   {
-    code: 'IOT & EMBEDDED TELEMETRY',
+    code: '04 / IOT TELEMETRY',
     label: 'Real-time sensor data pipelines',
     href: '#projects',
   },
 ];
 
+function useTypewriter(items, speed = 70) {
+  const [display, setDisplay] = useState('');
+  const [idx, setIdx] = useState(0);
+  const [charIdx, setCharIdx] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!items || items.length === 0) return;
+    const current = items[idx % items.length];
+    if (!current) return;
+    const delay = deleting ? speed / 2 : charIdx === current.length ? 2000 : speed;
+    const timer = setTimeout(() => {
+      if (!deleting && charIdx < current.length) {
+        setDisplay(current.slice(0, charIdx + 1));
+        setCharIdx((c) => c + 1);
+      } else if (!deleting && charIdx === current.length) {
+        setDeleting(true);
+      } else if (deleting && charIdx > 0) {
+        setDisplay(current.slice(0, charIdx - 1));
+        setCharIdx((c) => c - 1);
+      } else {
+        setDeleting(false);
+        setIdx((i) => (i + 1) % items.length);
+      }
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [display, deleting, charIdx, idx, items, speed]);
+
+  return display;
+}
+
 export default function HeroSection() {
+  const typedRole = useTypewriter(ROLES);
+
   return (
     <section className="relative min-h-[calc(100vh-80px)] flex flex-col justify-center px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-20 overflow-hidden">
       {/* Background ambient spotlight circles */}
@@ -36,17 +76,13 @@ export default function HeroSection() {
 
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-center relative z-10">
         {/* Left Column: Bio & CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="md:col-span-7 space-y-6 sm:space-y-7"
-        >
-          {/* Engineering Specialization Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-bright/90 border border-[#111111]/10 backdrop-blur-sm shadow-sm">
+        <div className="md:col-span-7 space-y-6 sm:space-y-7">
+          {/* Engineering Specialization Pill with Typewriter */}
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-bright/90 border border-[#111111]/10 backdrop-blur-sm shadow-sm">
             <span className="w-2 h-2 rounded-full bg-primary" />
-            <span className="font-mono text-xs font-bold text-on-surface uppercase tracking-wider">
-              DevOps & Cloud Systems Architect
+            <span className="font-mono text-xs font-bold text-on-surface uppercase tracking-wider min-h-[16px]">
+              {typedRole}
+              <span className="animate-pulse text-primary font-bold">|</span>
             </span>
           </div>
 
@@ -72,7 +108,7 @@ export default function HeroSection() {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
             <a
               href="#projects"
-              className="bg-gradient-to-r from-primary to-secondary text-white px-6 sm:px-7 py-3 rounded-lg font-headline font-bold text-xs sm:text-sm tracking-wide uppercase hover:shadow-[0_0_20px_rgba(217,84,30,0.4)] transition-all flex items-center gap-2"
+              className="bg-gradient-to-r from-primary to-secondary text-white px-6 sm:px-7 py-3 rounded-lg font-headline font-bold text-xs sm:text-sm tracking-wide uppercase hover:shadow-[0_0_20px_rgba(217,84,30,0.4)] transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Explore Projects</span>
               <span className="material-symbols-outlined text-sm">arrow_outward</span>
@@ -82,31 +118,21 @@ export default function HeroSection() {
 
             <a
               href="#contact"
-              className="px-6 sm:px-7 py-3 rounded-lg font-headline font-bold text-xs sm:text-sm tracking-wide uppercase border border-[#111111]/20 hover:border-primary hover:text-primary transition-all text-on-surface"
+              className="px-6 sm:px-7 py-3 rounded-lg font-headline font-bold text-xs sm:text-sm tracking-wide uppercase border border-[#111111]/20 hover:border-primary hover:text-primary transition-all text-on-surface cursor-pointer"
             >
               Get In Touch
             </a>
           </div>
-        </motion.div>
+        </div>
 
         {/* Right Column: Hero Profile Image with Concentric Orbital Rings */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="md:col-span-5 flex justify-center"
-        >
+        <div className="md:col-span-5 flex justify-center">
           <HeroProfileImage />
-        </motion.div>
+        </div>
       </div>
 
       {/* Technical Focus Pillars Strip */}
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-7xl mx-auto pt-10 sm:pt-14 relative z-10"
-      >
+      <div className="w-full max-w-7xl mx-auto pt-10 sm:pt-14 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {TECHNICAL_PILLARS.map((pillar) => (
             <a
@@ -128,7 +154,7 @@ export default function HeroSection() {
             </a>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

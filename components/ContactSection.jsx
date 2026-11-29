@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useInView } from '@/lib/useInView';
 import { SOCIAL_LINKS } from '@/lib/constants';
 
 export default function ContactSection() {
+  const { ref: sectionRef, visible } = useInView(0.1);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -73,14 +75,10 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden bg-surface-container-low/40">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header with Scroll Animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-3xl mx-auto mb-16 sm:mb-20"
+      <div ref={sectionRef} className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div
+          className={`reveal-init ${visible ? 'is-visible' : ''} text-center max-w-3xl mx-auto mb-16 sm:mb-20`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
             <span>[ 06 · INQUIRIES & COLLABORATION ]</span>
@@ -91,17 +89,13 @@ export default function ContactSection() {
           <p className="mt-3 font-body text-sm sm:text-base text-on-surface-variant max-w-lg mx-auto">
             Have an engineering challenge, an infrastructure project, or an opportunity? Reach out directly or drop a message below.
           </p>
-        </motion.div>
+        </div>
 
         {/* 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 max-w-5xl mx-auto items-start">
-          {/* Left Column: Direct Info Cards with Scroll Animation */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 space-y-4"
+          {/* Left Column: Direct Info Cards */}
+          <div
+            className={`lg:col-span-5 space-y-4 reveal-left ${visible ? 'is-visible' : ''}`}
           >
             {/* Email Card with Click-to-Copy */}
             <div className="bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 shadow-sm hover:border-primary/40 transition-all duration-300">
@@ -123,7 +117,7 @@ export default function ContactSection() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors"
+                  className="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer"
                   title="Copy email to clipboard"
                 >
                   <span className="material-symbols-outlined text-base">
@@ -143,7 +137,7 @@ export default function ContactSection() {
               href={SOCIAL_LINKS.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 shadow-sm hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
+              className="group block bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 shadow-sm hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -165,7 +159,7 @@ export default function ContactSection() {
               href={SOCIAL_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 shadow-sm hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
+              className="group block bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 shadow-sm hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -194,15 +188,11 @@ export default function ContactSection() {
                 UTC +5:30 • Operating across global remote timezones
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Column: Send a Message Form with Scroll Animation */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
+          {/* Right Column: Send a Message Form */}
+          <div
+            className={`lg:col-span-7 reveal-right ${visible ? 'is-visible' : ''}`}
           >
             <div className="bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-8 shadow-sm">
               <h3 className="font-headline font-bold text-xl text-on-surface mb-1">
@@ -323,7 +313,7 @@ export default function ContactSection() {
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

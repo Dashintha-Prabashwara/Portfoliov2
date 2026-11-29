@@ -7,6 +7,7 @@ import ProjectsSection from '@/components/ProjectsSection';
 import ExperienceSection from '@/components/ExperienceSection';
 import BlogSection from '@/components/BlogSection';
 import ContactSection from '@/components/ContactSection';
+import SmoothScroll from '@/components/SmoothScroll';
 import {
   getExperiencesDb,
   getProjectsDb,
@@ -57,7 +58,7 @@ export default async function Home() {
   }
 
   return (
-    <>
+    <SmoothScroll>
       <Navigation />
       <main className="relative pt-20 sm:pt-24 overflow-hidden blueprint-grid">
         <HeroSection />
@@ -69,6 +70,6 @@ export default async function Home() {
         <ContactSection />
       </main>
       <Footer />
-    </>
+    </SmoothScroll>
   );
 }

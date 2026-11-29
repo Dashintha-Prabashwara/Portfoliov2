@@ -1,6 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { useInView } from '@/lib/useInView';
 
 const CORE_COMPETENCIES = [
   'Cloud Architecture',
@@ -14,19 +15,36 @@ const CORE_COMPETENCIES = [
 ];
 
 export default function AboutSection({ education = [], certifications = [] }) {
+  const { ref: headerRef, visible: headerVisible } = useInView(0.15);
+  const { ref: contentRef, visible: contentVisible } = useInView(0.1);
+
+  const [cardTransform, setCardTransform] = useState('');
+  const [sheenPos, setSheenPos] = useState({ x: '50%', y: '50%' });
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rx = ((y - rect.height / 2) / (rect.height / 2)) * -4;
+    const ry = ((x - rect.width / 2) / (rect.width / 2)) * 4;
+    setCardTransform(`perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`);
+    setSheenPos({ x: `${((x / rect.width) * 100).toFixed(1)}%`, y: `${((y / rect.height) * 100).toFixed(1)}%` });
+  };
+
+  const handleMouseLeave = () => {
+    setCardTransform('perspective(1000px) rotateX(0deg) rotateY(0deg)');
+  };
+
   return (
     <section id="about" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
       {/* Ambient background glow */}
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header with Scroll Animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12 sm:mb-16"
+        {/* Section Header */}
+        <div
+          ref={headerRef}
+          className={`reveal-init ${headerVisible ? 'is-visible' : ''} mb-12 sm:mb-16`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
             <span>[ 01 · BACKGROUND & ARCHITECTURE ]</span>
@@ -35,24 +53,35 @@ export default function AboutSection({ education = [], certifications = [] }) {
             Reliability-first engineering,{' '}
             <span className="text-secondary italic">automated pipelines.</span>
           </h2>
-        </motion.div>
+        </div>
 
         {/* 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div
+          ref={contentRef}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
           {/* Left Column: Education & Milestones Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 relative group"
+          <div
+            className={`lg:col-span-6 relative group reveal-left ${contentVisible ? 'is-visible' : ''}`}
           >
             {/* Ambient card back layer */}
             <div className="absolute inset-0 bg-surface-container-high/40 rounded-2xl -rotate-1 group-hover:rotate-0 transition-transform duration-300 pointer-events-none" />
 
-            <div className="relative bg-surface-bright/95 backdrop-blur-md border border-[#111111]/10 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              style={{
+                transform: cardTransform,
+                '--sheen-x': sheenPos.x,
+                '--sheen-y': sheenPos.y,
+              }}
+              className="relative has-sheen bg-surface-bright/95 backdrop-blur-md border border-[#111111]/10 rounded-2xl p-6 sm:p-8 shadow-sm transition-transform duration-200 ease-out overflow-hidden"
+            >
+              {/* Radial interactive sheen */}
+              <div className="card-sheen" />
+
               {/* Header inside card */}
-              <div className="flex items-center justify-between pb-6 mb-6 border-b border-[#111111]/8">
+              <div className="flex items-center justify-between pb-6 mb-6 border-b border-[#111111]/8 relative z-10">
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-primary text-xl">school</span>
                   <h3 className="font-headline font-bold text-lg sm:text-xl text-on-surface">
@@ -65,7 +94,7 @@ export default function AboutSection({ education = [], certifications = [] }) {
               </div>
 
               {/* Timeline Items */}
-              <div className="space-y-6 relative before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#111111]/10">
+              <div className="space-y-6 relative z-10 before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#111111]/10">
                 {education.length > 0 ? (
                   education.map((item, idx) => (
                     <div key={item.id || idx} className="relative pl-7">
@@ -124,7 +153,7 @@ export default function AboutSection({ education = [], certifications = [] }) {
               </div>
 
               {/* Certifications preview */}
-              <div className="mt-8 pt-6 border-t border-[#111111]/8">
+              <div className="mt-8 pt-6 border-t border-[#111111]/8 relative z-10">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="material-symbols-outlined text-secondary text-lg">verified</span>
                   <h4 className="font-headline font-bold text-xs uppercase tracking-wider text-on-surface">
@@ -153,15 +182,11 @@ export default function AboutSection({ education = [], certifications = [] }) {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Bio Narrative & Core Skills */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6"
+          <div
+            className={`lg:col-span-6 space-y-6 reveal-right ${contentVisible ? 'is-visible' : ''}`}
           >
             <div className="bg-surface-bright/95 backdrop-blur-md border border-[#111111]/10 rounded-2xl p-6 sm:p-8 shadow-sm">
               <h3 className="font-headline font-bold text-xl sm:text-2xl text-on-surface mb-4">
@@ -197,7 +222,7 @@ export default function AboutSection({ education = [], certifications = [] }) {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

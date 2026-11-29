@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useInView } from '@/lib/useInView';
 
 const FALLBACK_CATEGORIES = [
   {
@@ -39,6 +39,7 @@ const FALLBACK_CATEGORIES = [
 ];
 
 export default function SkillsSection({ skillsData = [] }) {
+  const { ref: sectionRef, visible } = useInView(0.1);
   const categories = skillsData.length > 0 ? skillsData : FALLBACK_CATEGORIES;
   const [activeTab, setActiveTab] = useState('all');
 
@@ -54,14 +55,10 @@ export default function SkillsSection({ skillsData = [] }) {
 
   return (
     <section id="skills" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden bg-surface-container-low/40">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header with Scroll Animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-3xl mx-auto mb-12 sm:mb-16"
+      <div ref={sectionRef} className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div
+          className={`reveal-init ${visible ? 'is-visible' : ''} text-center max-w-3xl mx-auto mb-12 sm:mb-16`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
             <span>[ 02 · TECH ARSENAL & TOOLING ]</span>
@@ -92,18 +89,15 @@ export default function SkillsSection({ skillsData = [] }) {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Categories Grid with Staggered Scroll Animation */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        {/* Categories Grid with Staggered CSS Animation */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 min-h-[360px]">
           {filteredCategories.map((cat, idx) => (
-            <motion.div
+            <div
               key={cat.id || cat.title || idx}
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-8 hover:border-primary/40 hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+              style={{ transitionDelay: `${idx * 75}ms` }}
+              className={`reveal-init ${visible ? 'is-visible' : ''} group relative bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-8 hover:border-primary/40 hover:shadow-md transition-all duration-300 flex flex-col justify-between`}
             >
               <div>
                 {/* Header with icon & badge */}
@@ -142,7 +136,7 @@ export default function SkillsSection({ skillsData = [] }) {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

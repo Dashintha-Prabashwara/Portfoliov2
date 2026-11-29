@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { useInView } from '@/lib/useInView';
 
 export default function ProjectsSection({ projects = [] }) {
+  const { ref: sectionRef, visible } = useInView(0.1);
   const [filter, setFilter] = useState('All');
 
   const statuses = ['All', ...Array.from(new Set(projects.map((p) => p.status).filter(Boolean)))];
@@ -17,14 +18,10 @@ export default function ProjectsSection({ projects = [] }) {
 
   return (
     <section id="projects" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header with Scroll Animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16"
+      <div ref={sectionRef} className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div
+          className={`reveal-init ${visible ? 'is-visible' : ''} flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16`}
         >
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
@@ -47,16 +44,12 @@ export default function ProjectsSection({ projects = [] }) {
               <span className="material-symbols-outlined text-sm">arrow_outward</span>
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* Filter Tabs */}
         {statuses.length > 2 && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex flex-wrap items-center gap-2 mb-10"
+          <div
+            className={`reveal-init ${visible ? 'is-visible' : ''} flex flex-wrap items-center gap-2 mb-10`}
           >
             {statuses.map((status) => (
               <button
@@ -71,28 +64,26 @@ export default function ProjectsSection({ projects = [] }) {
                 {status}
               </button>
             ))}
-          </motion.div>
+          </div>
         )}
 
-        {/* Projects Grid with Staggered Scroll Animation */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {/* Projects Grid with Staggered CSS Animation & Rigid Aspect Ratio */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 min-h-[420px]">
           {filteredProjects.map((project, idx) => (
-            <motion.div
+            <div
               key={project.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative bg-surface-bright/95 border border-[#111111]/10 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+              style={{ transitionDelay: `${idx * 75}ms` }}
+              className={`reveal-init ${visible ? 'is-visible' : ''} group relative bg-surface-bright/95 border border-[#111111]/10 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between`}
             >
               <div>
-                {/* Cover Image Container */}
-                <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-surface-container-low">
+                {/* Rigid aspect-ratio container prevents any layout shift or glitch */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-container-low flex-shrink-0">
                   {project.image ? (
                     <Image
                       src={project.image}
                       alt={project.title}
                       fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       unoptimized
                     />
@@ -145,7 +136,7 @@ export default function ProjectsSection({ projects = [] }) {
               </div>
 
               {/* Action Links */}
-              <div className="px-5 sm:px-6 pb-5 pt-2 flex items-center justify-between border-t border-[#111111]/6">
+              <div className="px-5 sm:px-6 pb-5 pt-3 flex items-center justify-between border-t border-[#111111]/6">
                 <div className="flex items-center gap-3">
                   {project.liveUrl && (
                     <a
@@ -180,7 +171,7 @@ export default function ProjectsSection({ projects = [] }) {
                   </Link>
                 )}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,21 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { useInView } from '@/lib/useInView';
 
 export default function BlogSection({ blogs = [] }) {
+  const { ref: sectionRef, visible } = useInView(0.1);
   const displayBlogs = blogs.slice(0, 3);
 
   return (
     <section id="blogs-articles" className="py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header with Scroll Animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16"
+      <div ref={sectionRef} className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div
+          className={`reveal-init ${visible ? 'is-visible' : ''} flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16`}
         >
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-bright border border-[#111111]/8 font-mono text-xs text-primary font-bold tracking-wider uppercase mb-3">
@@ -38,18 +35,15 @@ export default function BlogSection({ blogs = [] }) {
               <span className="material-symbols-outlined text-sm">arrow_outward</span>
             </Link>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Blogs Grid with Staggered Scroll Animation */}
+        {/* Blogs Grid with Staggered CSS Animation */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {displayBlogs.map((post, idx) => (
-            <motion.article
+            <article
               key={post.id || post._id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="group bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-7 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+              style={{ transitionDelay: `${idx * 80}ms` }}
+              className={`reveal-init ${visible ? 'is-visible' : ''} group bg-surface-bright/95 border border-[#111111]/10 rounded-2xl p-6 sm:p-7 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between`}
             >
               <div>
                 {/* Meta Header */}
@@ -90,7 +84,7 @@ export default function BlogSection({ blogs = [] }) {
                   {post.publishedDate || '2026'}
                 </span>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>
