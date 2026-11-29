@@ -9,6 +9,7 @@ import GithubSection from '@/components/GithubSection';
 import BlogSection from '@/components/BlogSection';
 import ContactSection from '@/components/ContactSection';
 import SmoothScroll from '@/components/SmoothScroll';
+import connectToDatabase from '@/lib/mongodb';
 import {
   getExperiencesDb,
   getProjectsDb,
@@ -32,6 +33,11 @@ export default async function Home() {
   let leadership = [];
 
   try {
+    // Warm up database connection upfront to avoid handshake race conditions on initial page load
+    await connectToDatabase().catch((err) => {
+      console.warn('Initial MongoDB warmup notice in Home:', err?.message || err);
+    });
+
     const [
       fetchedExperiences,
       fetchedProjects,

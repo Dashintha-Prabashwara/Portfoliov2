@@ -33,6 +33,9 @@ export default function PageLoadingGate({ children }) {
 
       if (!cancelled) {
         setIsLoading(false);
+        setTimeout(() => {
+          window.dispatchEvent(new Event('scroll'));
+        }, 50);
       }
     };
 
