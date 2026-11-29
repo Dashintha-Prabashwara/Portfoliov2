@@ -2,6 +2,7 @@ import { Space_Grotesk, Inter } from 'next/font/google';
 import './globals.css';
 import Chatbot from '@/components/Chatbot';
 import PageLoadingGate from '@/components/PageLoadingGate';
+import ScrollToTop from '@/components/ScrollToTop';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -138,6 +139,7 @@ export default function RootLayout({ children }) {
       <body className={`${spaceGrotesk.variable} ${inter.variable} antialiased`}>
         <PageLoadingGate>
           {children}
+          <ScrollToTop />
           <Chatbot />
         </PageLoadingGate>
       </body>
